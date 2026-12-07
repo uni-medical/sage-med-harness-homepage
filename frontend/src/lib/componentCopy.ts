@@ -1,7 +1,8 @@
 // Interface copy for the component ecosystem, detail dialog, plan and capability map.
 // Evaluation text (verdicts, labels, medical items) is shown as published upstream.
 
-import type { ComponentType, DomainGroup, MechanismRole, RelationType, RiskLevel } from "./components";
+import type { ComponentType, DomainGroup, MechanismRole, PaperRelation, RelationType, RiskLevel } from "./components";
+import type { AttributeGroups } from "./graphAttributes";
 
 const en = {
   navEcosystem: "Component ecosystem",
@@ -88,6 +89,7 @@ const en = {
   graphExplore: "Explore",
   candidates: "Candidates",
   sourceRecords: "source records",
+  sourceRecord: "source record",
   related: "Related nodes",
   overview: "Overview",
   graphView: "Graph",
@@ -104,8 +106,8 @@ const en = {
   noNeighbours: "No other candidate shares vocabulary with this one.",
   sameRepository: "Same repository",
   sharedWords: "Shared terms",
-  hoverHint: "Hover or focus a node to see why it is connected.",
-  legendRepository: "Solid: same source repository (catalogue relation)",
+  hoverHint: "Hover or focus a node to see why it is connected. Click it (or press Enter) for its card; drag it to move it.",
+  legendRepository: "Solid: same source repository (retrieval relation)",
   legendShared: "Dashed: shared task or tag terms (retrieval relation)",
   legendSize: "Node size: number of source records",
   relation: "Relation",
@@ -146,7 +148,16 @@ const en = {
   importDismiss: "Ignore",
   importInvalid: "This file or link does not contain a plan.",
   candidatesShown: "search candidates shown",
-  legendCatalogue: "Coloured arrow: catalogue relation (requires, uses, data flow, alternative)",
+  legendCatalogue: "Catalogue relations (coloured arrows)",
+  cardCentre: "Centre the map here",
+  cardLoading: "Loading…",
+  cardProfile: "Full profile",
+  cardRetrieval: "Retrieval relation",
+  cardIsCentre: "Centre of the map",
+  cardAttributes: "Attributes",
+  cardFirstRecord: "from the first source record",
+  cardNoAttributes: "No capabilities or tags are recorded upstream for this component.",
+  cardLoadError: "The details of this component could not be loaded.",
   notEvaluatedShort: "No evaluation",
 };
 
@@ -237,6 +248,7 @@ const zh: ComponentCopy = {
   graphExplore: "探索",
   candidates: "候选组件",
   sourceRecords: "条来源记录",
+  sourceRecord: "条来源记录",
   related: "相关节点",
   overview: "概览",
   graphView: "图谱",
@@ -253,8 +265,8 @@ const zh: ComponentCopy = {
   noNeighbours: "其他候选与它没有共享词汇。",
   sameRepository: "同一仓库",
   sharedWords: "共享词",
-  hoverHint: "悬停或聚焦节点，查看它与中心组件的连线依据。",
-  legendRepository: "实线：来自同一来源仓库（目录关系）",
+  hoverHint: "悬停或聚焦节点，查看它与中心组件的连线依据；点击（或按 Enter）打开信息卡，拖动可移动节点。",
+  legendRepository: "实线：来自同一来源仓库（检索关系）",
   legendShared: "虚线：共享任务或标签词（检索关系）",
   legendSize: "节点大小：来源记录数",
   relation: "关系",
@@ -295,7 +307,16 @@ const zh: ComponentCopy = {
   importDismiss: "忽略",
   importInvalid: "这个文件或链接里没有方案。",
   candidatesShown: "个同次检索候选",
-  legendCatalogue: "彩色箭头：目录关系（依赖、调用、数据流、替代）",
+  legendCatalogue: "目录关系（彩色箭头）",
+  cardCentre: "以它为中心",
+  cardLoading: "正在加载…",
+  cardProfile: "完整档案",
+  cardRetrieval: "检索关系",
+  cardIsCentre: "当前图的中心",
+  cardAttributes: "属性",
+  cardFirstRecord: "取自第一条来源记录",
+  cardNoAttributes: "上游没有记录这个组件的能力或标签。",
+  cardLoadError: "这个组件的详情加载失败。",
   notEvaluatedShort: "暂无评估",
 };
 
@@ -379,4 +400,20 @@ export const RELATION_LABELS: Record<"en" | "zh", Record<RelationType, { out: st
     contains: { out: "包含", in: "属于" },
     alternative_to: { out: "可替换为", in: "可替代" },
   },
+};
+
+/** The paper's inter-component relations: the name as in the paper plus a short gloss. */
+export const PAPER_RELATION_LABELS: Record<"en" | "zh", Record<PaperRelation, string>> = {
+  en: { requires: "depends on", composes_with: "used together", alternative_to: "can replace", contains: "internal module" },
+  zh: { requires: "依赖", composes_with: "组合使用", alternative_to: "可互相替代", contains: "包含内部模块" },
+};
+
+/** The paper's attribute relation for each attribute group of a node card. */
+export const ATTRIBUTE_RELATIONS: Record<keyof AttributeGroups, string> = {
+  provides: "provides", belongsTo: "belongs_to", tags: "has_tag", inputs: "has_input", outputs: "has_output",
+};
+
+export const ATTRIBUTE_LABELS: Record<"en" | "zh", Record<keyof AttributeGroups, string>> = {
+  en: { provides: "Capability", belongsTo: "Subdomain → Domain", tags: "Tag", inputs: "Input", outputs: "Output" },
+  zh: { provides: "能力", belongsTo: "子领域 → 领域", tags: "标签", inputs: "输入", outputs: "输出" },
 };

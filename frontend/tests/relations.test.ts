@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { catalogueRelations, compactEdges, installHint, relationsByComponent, requirementsIndex } from "../scripts/lib/relations.mjs";
 import { EVALUATION_GLOSSARY_EN } from "../src/data/evaluationGlossary";
 import { catalogueNeighbours, normaliseName, prepare, queryTermGroups, searchCandidates } from "../src/lib/capabilitySearch";
-import { parseComponentDetail, parseComponentIndex, type ComponentSummary } from "../src/lib/components";
+import { PAPER_RELATIONS, RELATION_TYPES, paperRelationOf, parseComponentDetail, parseComponentIndex, type ComponentSummary } from "../src/lib/components";
 import { evaluationText } from "../src/lib/evaluationText";
 
 const indexToCatalogue = new Map([["mcp:o/r/a-1", "mcp:o/r/a"], ["mcp:o/r/b-2", "mcp:o/r/b"], ["skill:o/r/c-3", "skill:o/r/c"]]);
@@ -95,5 +95,24 @@ describe("relations in the browser", () => {
       { source: "神经肿瘤", terms: ["neuro-oncology", "glioma", "brain tumor"] },
       { source: null, terms: ["pubmed"] },
     ]));
+  });
+});
+
+describe("paper relation taxonomy", () => {
+  it("maps every catalogue relation type onto the paper's four inter-component relations", () => {
+    const mapped = Object.fromEntries(RELATION_TYPES.map(type => [type, paperRelationOf(type)]));
+
+    expect(mapped).toEqual({
+      requires: "requires",
+      "declared-use": "composes_with",
+      "data-flow": "composes_with",
+      precedes: "composes_with",
+      "shared-input": "composes_with",
+      wrapper: "composes_with",
+      composes_with: "composes_with",
+      contains: "contains",
+      alternative_to: "alternative_to",
+    });
+    expect(PAPER_RELATIONS).toEqual(["requires", "composes_with", "alternative_to", "contains"]);
   });
 });

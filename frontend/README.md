@@ -27,7 +27,7 @@ The component ecosystem shows a coverage panel (domain resources plus the four r
 
 ### Capability map
 
-The upstream data carries no dependency or call relations. The capability map ranks catalogue records against a task description, merges records that share a name ("×N source records"), and draws other candidates from the same search around the selected one by shared vocabulary. The page labels these as "candidates from the same search, not catalogue relations". Chinese queries are expanded to English terms through `src/data/queryAliases.ts`; the matched Chinese phrases are kept as terms too, so they also match the Chinese descriptions of mechanism plugins.
+The inner ring shows upstream catalogue relations, labelled with the paper's inter-component relations: `requires`, `composes_with` (the catalogue's declared-use, data-flow, precedes, shared-input and wrapper subtypes), `alternative_to` and `contains`. `contains` targets internal modules, which the import does not keep yet. Clicking a node opens a card with its relation to the centre and its attributes grouped by the paper's attribute relations (`provides`, `belongs_to`, `has_tag`, `has_input`, `has_output`); nodes can be dragged. The capability map ranks catalogue records against a task description, merges records that share a name ("×N source records"), and draws other candidates from the same search around the selected one by shared vocabulary. The page labels these as "candidates from the same search, not catalogue relations". Chinese queries are expanded to English terms through `src/data/queryAliases.ts`; the matched Chinese phrases are kept as terms too, so they also match the Chinese descriptions of mechanism plugins.
 
 ## Refresh the catalogue
 
