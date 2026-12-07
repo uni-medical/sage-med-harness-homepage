@@ -4,6 +4,7 @@ import { CandidateGraph, type GraphNode } from "../components/CandidateGraph";
 import { PlanToggle, RiskBadge } from "../components/ComponentCard";
 import { ComponentDetailDialog } from "../components/ComponentDetailDialog";
 import { NEIGHBOUR_LIMIT, catalogueNeighbours, neighbourLinks, neighbours, normaliseName, prepare, queryTermGroups, searchCandidates, type CandidateGroup } from "../lib/capabilitySearch";
+import { paperRelationOf } from "../lib/components";
 import { useComponentCopy, useEntryDialog } from "../state/useComponentCopy";
 import { useComponents } from "../state/useComponents";
 
@@ -90,8 +91,8 @@ export function CapabilityGraphPage() {
     return selected ? neighbours(result.groups, selected, Number.POSITIVE_INFINITY).filter(item => !catalogueKeys.has(item.group.key)) : [];
   }, [result.groups, selected, catalogue]);
   const nodes = useMemo<GraphNode[]>(() => [
-    ...catalogue.map(item => ({ key: item.key, name: item.name, memberCount: item.members.length, kind: "catalogue" as const, relations: item.relations, sameRepository: [], shared: [], similarity: 1 })),
-    ...related.slice(0, NEIGHBOUR_LIMIT).map(item => ({ key: item.group.key, name: item.group.name, memberCount: item.group.members.length, kind: "retrieval" as const, relations: [], sameRepository: item.sameRepository, shared: item.shared, similarity: item.similarity })),
+    ...catalogue.map(item => ({ key: item.key, name: item.name, memberIds: item.members.map(member => member.id), memberCount: item.members.length, kind: "catalogue" as const, relations: item.relations, sameRepository: [], shared: [], similarity: 1 })),
+    ...related.slice(0, NEIGHBOUR_LIMIT).map(item => ({ key: item.group.key, name: item.group.name, memberIds: item.group.members.map(member => member.id), memberCount: item.group.members.length, kind: "retrieval" as const, relations: [], sameRepository: item.sameRepository, shared: item.shared, similarity: item.similarity })),
   ], [catalogue, related]);
   const links = useMemo(() => neighbourLinks(related.slice(0, NEIGHBOUR_LIMIT)), [related]);
   const termGroups = useMemo(() => queryTermGroups(query), [query]);
@@ -104,12 +105,15 @@ export function CapabilityGraphPage() {
     setDraft(text);
     setParams(() => new URLSearchParams({ q: text }));
   }
-  function activate(node: GraphNode) {
+  /** List view: a catalogue neighbour inside the search results becomes the centre; one outside opens its profile. */
+  function activate(node: Pick<GraphNode, "key" | "memberIds">) {
     if (result.groups.some(group => group.key === node.key)) select(node.key);
-    else {
-      const member = catalogue.find(item => item.key === node.key)?.members[0];
-      if (member) open(member.id);
-    }
+    else if (node.memberIds[0]) open(node.memberIds[0]);
+  }
+  /** Graph card: centre the map on a node, re-running the search from it when it lies outside the results. */
+  function recenter(node: GraphNode) {
+    if (result.groups.some(group => group.key === node.key)) select(node.key);
+    else if (node.memberIds[0]) setParams(() => new URLSearchParams({ focus: node.memberIds[0] }));
   }
   function select(key: string) {
     setParams(current => { const next = new URLSearchParams(current); next.set("node", key); if (!next.get("q") && query) next.set("q", query); return next; }, { replace: true });
@@ -157,9 +161,9 @@ export function CapabilityGraphPage() {
           {tab === "related" ? <>
             <p className="graph-relation-note" role="status">{catalogue.length} {c.catalogueCount} · {Math.min(related.length, NEIGHBOUR_LIMIT)} / {formatNumber(result.groups.length)} {c.candidatesShown}</p>
             {!nodes.length ? <p className="graph-empty">{c.noNeighbours}</p>
-              : view === "graph" ? <CandidateGraph selected={selected} nodes={nodes} links={links} onNode={activate}/>
+              : view === "graph" ? <CandidateGraph key={selected.key} selected={selected} nodes={nodes} links={links} onRecenter={recenter} onOpenDetail={open}/>
               : <table className="related-table"><thead><tr><th>{c.candidates}</th><th>{c.relation}</th><th>{c.sharedWords}</th><th>{c.members}</th><th>{c.similarity}</th></tr></thead><tbody>
-                {catalogue.map(item => <tr key={`c-${item.key}`} className="is-catalogue"><td><button type="button" className="text-button" onClick={() => activate({ key: item.key, name: item.name, memberCount: item.members.length, kind: "catalogue", relations: item.relations, sameRepository: [], shared: [], similarity: 1 })}>{item.name}</button></td><td>{c.catalogueRelation}: {item.relations.map(relation => relationLabels[relation.type][relation.direction]).join(" / ")}</td><td>—</td><td>{item.members.length}</td><td>—</td></tr>)}
+                {catalogue.map(item => <tr key={`c-${item.key}`} className="is-catalogue"><td><button type="button" className="text-button" onClick={() => activate({ key: item.key, memberIds: item.members.map(member => member.id) })}>{item.name}</button></td><td>{c.catalogueRelation}: {item.relations.map(relation => `${paperRelationOf(relation.type)} (${relationLabels[relation.type][relation.direction]})`).join(" / ")}</td><td>—</td><td>{item.members.length}</td><td>—</td></tr>)}
                 {related.map(({ group, similarity, shared, sameRepository }) => <tr key={group.key}><td><button type="button" className="text-button" onClick={() => select(group.key)}>{group.name}</button></td><td>{sameRepository.length ? `${c.sameRepository}: ${sameRepository.join(", ")}` : c.sharedWords}</td><td>{shared.map(e).join(" · ") || "—"}</td><td>{group.members.length}</td><td>{Math.round(similarity * 100)}%</td></tr>)}
               </tbody></table>}
           </> : <Overview group={selected} onOpen={open}/>}

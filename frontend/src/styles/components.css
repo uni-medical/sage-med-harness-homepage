@@ -260,7 +260,7 @@ html[data-motion="reduced"] .component-dialog[open] { animation: none; }
 .graph-node { cursor: pointer; }
 .graph-node circle { fill: color-mix(in srgb, var(--theme-accent, #3a98ff) 28%, var(--theme-panel-bg, #0c1a2e)); stroke: var(--theme-accent, #6ab2ff); }
 .graph-node:hover circle, .graph-node:focus-visible circle { stroke-width: 3; }
-.graph-node:focus-visible { outline: none; }
+.marketplace-workbench :is(.graph-node, .graph-centre):is(:focus, :focus-visible) { outline: none; }
 .graph-node text { fill: var(--theme-text, #c6d4ea); font-size: 13px; }
 .graph-node .graph-node-sub { fill: var(--theme-muted, #8ea3c0); font-size: 11px; }
 .related-table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -356,12 +356,12 @@ html[data-motion="reduced"] .component-card:hover { transform: none; }
 /* Commands wrap instead of scrolling sideways; the copied text is unchanged. */
 .install-panel .panel-field { grid-template-columns: 72px minmax(0, 1fr); align-items: center; }
 
-/* Catalogue relations: one colour per family */
+/* Catalogue relations: one colour per paper relation (requires, composes_with, alternative_to, contains) */
 .marketplace-workbench {
   --relation-depend: #c77d2e;
-  --relation-use: var(--theme-accent, #6ab2ff);
-  --relation-flow: #3f9b6e;
+  --relation-use: #3f9b6e;
   --relation-alternative: #8b6cc7;
+  --relation-contains: #4f86b8;
 }
 .relation-list { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 10px; }
 .relation-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 10px; align-items: start; }
@@ -370,18 +370,70 @@ html[data-motion="reduced"] .component-card:hover { transform: none; }
 .relation-list .text-button { padding: 0; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
 .relation-type { padding: 3px 8px; border-radius: 4px; color: #fff; background: var(--relation-use); font-size: 12px; text-align: center; }
 .relation-type.relation-requires { background: var(--relation-depend); }
-.relation-type:is(.relation-data-flow, .relation-precedes, .relation-shared-input) { background: var(--relation-flow); }
+.relation-type.relation-contains { background: var(--relation-contains); }
 .relation-type.relation-alternative_to { background: var(--relation-alternative); }
 .graph-edge.is-catalogue { stroke: var(--relation-use); stroke-width: 2.5; stroke-dasharray: none; opacity: .9; }
-.graph-edge.is-catalogue.relation-requires { stroke: var(--relation-depend); }
-.graph-edge.is-catalogue:is(.relation-data-flow, .relation-precedes, .relation-shared-input) { stroke: var(--relation-flow); }
-.graph-edge.is-catalogue.relation-alternative_to { stroke: var(--relation-alternative); }
-.graph-arrow { fill: var(--theme-heading, #eef4ff); }
+.graph-edge.is-catalogue.paper-requires { stroke: var(--relation-depend); }
+.graph-edge.is-catalogue.paper-alternative_to { stroke: var(--relation-alternative); }
+.graph-edge.is-catalogue.paper-contains { stroke: var(--relation-contains); }
+.graph-arrow { fill: var(--relation-use); }
+.graph-arrow.paper-requires { fill: var(--relation-depend); }
+.graph-arrow.paper-alternative_to { fill: var(--relation-alternative); }
+.graph-arrow.paper-contains { fill: var(--relation-contains); }
 .graph-node.is-catalogue circle { fill: var(--relation-use); stroke: var(--theme-page-bg, #0a1626); stroke-width: 2; }
-.graph-node.is-catalogue.relation-requires circle { fill: var(--relation-depend); }
-.graph-node.is-catalogue:is(.relation-data-flow, .relation-precedes, .relation-shared-input) circle { fill: var(--relation-flow); }
-.graph-node.is-catalogue.relation-alternative_to circle { fill: var(--relation-alternative); }
-.graph-legend .legend-catalogue { border-top: 3px solid var(--relation-depend); position: relative; }
+.graph-node.is-catalogue.paper-requires circle { fill: var(--relation-depend); }
+.graph-node.is-catalogue.paper-alternative_to circle { fill: var(--relation-alternative); }
+.graph-node.is-catalogue.paper-contains circle { fill: var(--relation-contains); }
+.graph-legend .legend-catalogue { border-top: 3px solid var(--relation-use); }
+.graph-legend .legend-catalogue.paper-requires { border-top-color: var(--relation-depend); }
+.graph-legend .legend-catalogue.paper-alternative_to { border-top-color: var(--relation-alternative); }
+.graph-legend .legend-catalogue.paper-contains { border-top-color: var(--relation-contains); }
+.graph-legend .legend-relations { flex-wrap: wrap; gap: 6px 12px; }
+.graph-legend .legend-relation { display: inline-flex; align-items: center; gap: 5px; }
+.graph-legend code, .graph-card code { color: var(--theme-heading, #eef4ff); font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* Capability map: dragging, the clickable centre and the node card */
+.graph-node { touch-action: none; cursor: grab; }
+.candidate-graph.is-dragging, .candidate-graph.is-dragging .graph-node { cursor: grabbing; }
+.graph-node.is-pinned circle { stroke: var(--theme-heading, #eef4ff); stroke-width: 3; }
+.graph-centre { cursor: pointer; }
+.graph-centre:hover circle, .graph-centre:focus-visible circle, .graph-centre.is-pinned circle { stroke-width: 3; }
+/* Labels of nodes dragged near the edge stay readable instead of being clipped by the viewBox. */
+.candidate-graph { overflow: visible; }
+.graph-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.graph-stage.has-card { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
+.graph-card { display: flex; flex-direction: column; gap: 10px; max-height: 66vh; overflow-y: auto; padding: 14px 16px; border: 1px solid var(--card-border); border-radius: 10px; background: var(--card-bg); color: var(--theme-text, #c6d4ea); font-size: 13px; }
+.graph-card > * { flex: none; }
+.graph-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.graph-card-head h3:focus { outline: none; }
+.graph-card-head h3 { margin: 0 0 4px; color: var(--theme-heading, #eef4ff); font-size: 16px; overflow-wrap: anywhere; }
+.graph-card-head small { color: var(--theme-muted, #8ea3c0); font-size: 12px; }
+.graph-card-close { padding: 0 4px; border: 0; color: var(--theme-muted, #8ea3c0); background: none; font-size: 20px; line-height: 1; cursor: pointer; }
+.graph-card-label { display: block; color: var(--theme-muted, #8ea3c0); font-size: 12px; }
+.graph-card-relation { margin: 0; }
+.graph-card-relation ul, .graph-card-attrs ul { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.graph-card-relation li { overflow-wrap: anywhere; }
+.graph-card .paper-chip { padding: 1px 6px; border-radius: 4px; color: #fff; background: var(--relation-use); }
+.graph-card .paper-chip.paper-requires { background: var(--relation-depend); }
+.graph-card .paper-chip.paper-alternative_to { background: var(--relation-alternative); }
+.graph-card .paper-chip.paper-contains { background: var(--relation-contains); }
+.graph-card-desc { display: -webkit-box; margin: 0; overflow: hidden; line-height: 1.55; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.graph-card-note { margin: 0; color: var(--theme-muted, #8ea3c0); }
+.graph-card-attrs { display: grid; gap: 8px; margin: 0; }
+.graph-card-attrs dt { color: var(--theme-heading, #eef4ff); font-size: 12px; }
+.graph-card-attrs dt code { color: var(--theme-muted, #8ea3c0); }
+.graph-card-attrs dd { margin: 0; }
+.graph-card-attrs li { padding: 2px 8px; border: 1px solid var(--attr-colour, var(--card-border)); border-radius: 999px; background: color-mix(in srgb, var(--attr-colour, transparent) 14%, transparent); font-size: 12px; overflow-wrap: anywhere; }
+.graph-card-attrs li.is-more { border-style: dashed; color: var(--theme-muted, #8ea3c0); }
+.graph-card-attr.attr-provides { --attr-colour: #7fa6c9; }
+.graph-card-attr.attr-belongsTo { --attr-colour: #a98fc6; }
+.graph-card-attr.attr-tags { --attr-colour: #d2a565; }
+.graph-card-attr:is(.attr-inputs, .attr-outputs) { --attr-colour: #c98f86; }
+.graph-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1100px) {
+  .graph-stage.has-card { grid-template-columns: minmax(0, 1fr); }
+  .graph-card { max-height: none; }
+}
 .related-table tr.is-catalogue td:nth-child(2) { color: var(--theme-heading, #eef4ff); font-weight: 600; }
 
 /* Search terms grouped by the phrase they came from */

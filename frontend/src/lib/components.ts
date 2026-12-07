@@ -90,6 +90,24 @@ export type LinkStatus = "unique" | "ambiguous" | "unmatched";
 export const RELATION_TYPES = ["requires", "declared-use", "data-flow", "precedes", "shared-input", "wrapper", "composes_with", "contains", "alternative_to"] as const;
 export type RelationType = (typeof RELATION_TYPES)[number];
 
+/** The paper's four inter-component relations; the catalogue's composes_with subtypes fold back into composes_with. */
+export const PAPER_RELATIONS = ["requires", "composes_with", "alternative_to", "contains"] as const;
+export type PaperRelation = (typeof PAPER_RELATIONS)[number];
+
+const PAPER_RELATION_OF: Record<RelationType, PaperRelation> = {
+  requires: "requires",
+  "declared-use": "composes_with",
+  "data-flow": "composes_with",
+  precedes: "composes_with",
+  "shared-input": "composes_with",
+  wrapper: "composes_with",
+  composes_with: "composes_with",
+  contains: "contains",
+  alternative_to: "alternative_to",
+};
+
+export const paperRelationOf = (type: RelationType): PaperRelation => PAPER_RELATION_OF[type];
+
 export interface ComponentRelation { direction: "out" | "in"; type: RelationType; otherId: string; condition: string | null; }
 
 /** Upstream install hint: the entry-index id used by `sagemed-cli inspect/install`. */
